@@ -89,3 +89,22 @@ Should it be resolved, we will fix the exporter so it works with certificate val
 The `arista_sfp_alarms` metric is not conforming to prometheus standards. The reason for that is that there are multiple alarms (high/low) that you need to compare to the current values in different ways (below/over). The exporter does this all for you, so you only get these metrics if there is an alarm firing.
 
 You can therefore alert directly on `arista_sfp_alarms` and you get the current sensor value in the alert as well as all the labels.
+
+## Per-target credentials (kamelnetworks fork)
+
+By default one `username`/`password`/`protocol` is used for every switch. To override
+them for a single switch, add a `targets` map to the config file, keyed by the exact
+`target` value Prometheus sends:
+
+```yaml
+targets:
+  "192.0.2.1":
+    username: 'eapi'
+    password: 'secret1'
+    protocol: 'http'
+  "192.0.2.2":
+    password: 'secret2'
+```
+
+Keys left out fall back to the top-level values. `protocol: 'http'` works in this fork
+(upstream failed on it); note that it sends the password unencrypted.

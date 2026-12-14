@@ -26,6 +26,11 @@ class AristaMetricsCollector(object):
         self._username = os.getenv("ARISTA_USERNAME", config["username"])
         self._password = os.getenv("ARISTA_PASSWORD", config["password"])
         self._protocol = config["protocol"] or "https"
+        # optional per-target settings: targets: {"<target>": {username, password, protocol}}
+        per_target = (config.get("targets") or {}).get(target) or {}
+        self._username = per_target.get("username", self._username)
+        self._password = per_target.get("password", self._password)
+        self._protocol = per_target.get("protocol", self._protocol)
         self._timeout = config["timeout"]
         self._target = target
         self._labels = {}
@@ -63,7 +68,10 @@ class AristaMetricsCollector(object):
                 timeout=self._timeout,
             )
             # workaround to allow sslv3 ciphers for python =>3.10
-            self._connection.transport._context.set_ciphers('DEFAULT')
+            # (the plain http transport has no TLS context)
+            context = getattr(self._connection.transport, "_context", None)
+            if context is not None:
+                context.set_ciphers('DEFAULT')
         return self._connection
 
     def switch_command(self, command):
