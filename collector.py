@@ -400,22 +400,25 @@ class AristaMetricsCollector(object):
         data = self.switch_command("show environment power")
         for psu_id, psu in data["result"][0]["powerSupplies"].items():
             labels = {
-                "state": psu["state"],
-                "model": psu["modelName"],
-                "capacity_watts": str(psu["capacity"]),
+                "state": str(psu.get("state", "")),
+                "model": str(psu.get("modelName", "")),
+                "capacity_watts": str(psu.get("capacity", "")),
                 "id": str(psu_id),
             }
             psu_info.add_metric(value=labels, labels=labels)
             for measurement in measurements:
+                # not every power supply model reports every value
+                if measurement not in psu:
+                    continue
                 psu_power.add_metric(
                     value=psu[measurement], labels=[psu_id, measurement]
                 )
-            for name, sensor_data in psu["tempSensors"].items():
+            for name, sensor_data in psu.get("tempSensors", {}).items():
                 psu_temp.add_metric(
                     value=sensor_data["temperature"],
                     labels=[psu_id, sensor_data["status"], name],
                 )
-            for name, fan_data in psu["fans"].items():
+            for name, fan_data in psu.get("fans", {}).items():
                 psu_fan.add_metric(
                     value=fan_data["speed"], labels=[psu_id, fan_data["status"], name]
                 )
