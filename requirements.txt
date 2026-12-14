@@ -1,6 +1,6 @@
 requests
 prometheus-client
-falcon >=3
+falcon >=4
 PyYAML
 argparse
 pyeapi
